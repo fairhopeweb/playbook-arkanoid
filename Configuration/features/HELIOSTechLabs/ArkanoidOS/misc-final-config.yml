@@ -42,6 +42,7 @@ actions:
     exeDir: true
     exe: "Wallpaper.cmd"
     option: "configure-wallpaper"
+    runas: trustedInstaller
     weight: 90
 
     # Necessary to refresh start menu entries etc.
