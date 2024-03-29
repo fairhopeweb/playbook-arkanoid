@@ -36,6 +36,12 @@ actions:
     exe: "FILEASSOC.cmd"
     option: "configure-lpv"
     weight: 150
+  - !writeStatus: {status: "Configuring features"}
+  - !run:
+    exeDir: true
+    exe: "PowerShell"
+    args: '-NoP -ExecutionPolicy Bypass -File DISM-OptionalFeatures.ps1'
+    weight: 270
 
   - !writeStatus: {status: "Applying ArkanoidOS wallpapers"}
   - !run:
@@ -44,6 +50,19 @@ actions:
     option: "configure-wallpaper"
     runas: trustedInstaller
     weight: 90
+  - !writeStatus: {status: "Applying ArkanoidOS startup sound"}
+  - !run:
+    exeDir: true
+    exe: "ActivateStartupSound.bat"
+    weight: 90
+  - !run:
+    exeDir: true 
+    exe: "ApplyStartupSound_Win10.bat"
+    weight: 150
+  - !run:
+    exeDir: true 
+    exe: "ApplyStartupSound_Win11.bat"
+    weight: 150
 
     # Necessary to refresh start menu entries etc.
   - !appx: {operation: clearCache, name: '*Client.CBS*'}
