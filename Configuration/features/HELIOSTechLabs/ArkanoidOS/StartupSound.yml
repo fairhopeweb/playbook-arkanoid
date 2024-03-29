@@ -1,0 +1,22 @@
+title: StartupSound-1903-23H2
+description: Applies ArkanoidOS official startup sound (from Windows 10 1903 to Windows 10/11 22H2/23H2)
+privilege: TrustedInstaller
+actions:
+  - !registryValue:
+      path: "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation"
+      value: "DisableStartupSound"
+      type: REG_DWORD
+      data: "0"
+  - !cmd:
+      command: 'takeown /F %WinDir%\SystemResources\imageres.dll.mun /A /R /D /Y'
+  - !cmd:
+      command: 'ren %WinDir%\SystemResources\imageres.dll.mun imageres.dll.mun.bak'
+      weight: 20
+  - !cmd:
+      exeDir: true
+      command: 'xcopy imageres.dll.mun %WinDir%\SystemResources'
+      weight: 20
+  - !cmd:
+      exeDir: true
+      command: 'xcopy ArkanoidOS_Startup_Sound.wav %WinDir%\Media'
+      weight: 20
