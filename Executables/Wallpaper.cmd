@@ -1,7 +1,21 @@
 @echo off
 SETLOCAL ENABLEDELAYEDEXPANSION
 
-robocopy "Web" "%windir%\Web" /E /IM /IT /NP
+:: Check if script is running with administrative privileges
+NET FILE 1>NUL 2>NUL
+if '%errorlevel%' == '0' ( goto gotAdmin ) else ( goto getAdmin )
+
+:getAdmin
+    echo Set UAC = CreateObject^("Shell.Application"^) > "%temp%\getadmin.vbs"
+    echo UAC.ShellExecute "%~s0", "", "", "runas", 1 >> "%temp%\getadmin.vbs"
+    "%temp%\getadmin.vbs"
+    del "%temp%\getadmin.vbs"
+    exit /B
+
+:gotAdmin
+    takeown /F %WinDir%\Web /A /R /D /Y
+    icacls %WinDir%\Web /grant:r Administrators:F
+    robocopy "Web" "%windir%\Web" /E /IM /IT /NP
 
 @REM :: Set wallpaper path for new users, as well as dark/light theme
 @REM type "!windir!\Resources\Themes\aero.theme" | findstr /c:"AppMode=" > nul
@@ -21,12 +35,12 @@ robocopy "Web" "%windir%\Web" /E /IM /IT /NP
 @REM 	)
 @REM )
 
-:: Clear lockscreen cache
-for /d %%x in ("!ProgramData!\Microsoft\Windows\SystemData\*") do (
-	for /d %%y in ("%%x\ReadOnly\LockScreen_*") do (
-		rd /s /q "%%y" 
-	)
-)
+    :: Clear lock screen cache
+    for /d %%x in ("!ProgramData!\Microsoft\Windows\SystemData\*") do (
+        for /d %%y in ("%%x\ReadOnly\LockScreen_*") do (
+            rd /s /q "%%y" 
+        )
+    )
 
 :WALLRUN
 @REM :: Check if the wallpaper was changed from the default wallpaper by the user
@@ -40,10 +54,10 @@ for /d %%x in ("!ProgramData!\Microsoft\Windows\SystemData\*") do (
 
 @REM if not exist "!windir!\Web\Wallpaper\Windows\ArkOS.jpg" exit /b 1
 
-:: Some OEM systems, the wallpaper is set to a different path
-reg add "HKEY_USERS\%~1\Control Panel\Desktop" /v "Wallpaper" /t REG_SZ /d "!windir!\Web\Wallpaper\Windows\img0.jpg" /f
-rmdir /q /s "!appdata!\Microsoft\Windows\Themes"
-rundll32.exe user32.dll, UpdatePerUserSystemParameters
+    :: Some OEM systems, the wallpaper is set to a different path
+    reg add "HKEY_USERS\%~1\Control Panel\Desktop" /v "Wallpaper" /t REG_SZ /d "!windir!\Web\Wallpaper\Windows\img0.jpg" /f
+    rmdir /q /s "!appdata!\Microsoft\Windows\Themes"
+    rundll32.exe user32.dll, UpdatePerUserSystemParameters
 
 @REM if not "%~1"=="AME_UserHive_Default" (
 @REM 	reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\LogonUI\Creative\%~1" /v "RotatingLockScreenEnabled" /t REG_DWORD /d "0" /f > nul
